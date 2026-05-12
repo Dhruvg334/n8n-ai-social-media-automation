@@ -1,0 +1,1112 @@
+{
+  "name": "AI Social Media Automation - GreenSip Coffee",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "bf883d13-d779-4945-b47e-843c9d5a568e",
+      "name": "01 - Manual Start"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "21efe263-c8d2-4b03-a583-3648e3a621d2",
+              "name": "brand_name",
+              "value": "GreenSip Coffee",
+              "type": "string"
+            },
+            {
+              "id": "8ffd7ea7-9aff-4b5b-81a4-bba79c1ff38f",
+              "name": "industry",
+              "value": "Eco-friendly coffee brand",
+              "type": "string"
+            },
+            {
+              "id": "f778cba2-5f39-44ef-a434-3b9e2e362338",
+              "name": "topic",
+              "value": "Behind-the-scenes story on ethically sourced coffee beans",
+              "type": "string"
+            },
+            {
+              "id": "28d005d1-ce95-4b16-aad5-5f2be021989c",
+              "name": "target_audience",
+              "value": "Conscious consumers, coffee enthusiasts, young professionals, and people interested in responsible sourcing",
+              "type": "string"
+            },
+            {
+              "id": "b59c0460-b204-4a33-9136-f600bd0f838d",
+              "name": "tone",
+              "value": "Warm, authentic, storytelling-led, trustworthy",
+              "type": "string"
+            },
+            {
+              "id": "e83d018a-d9c6-40ea-b201-6859550d85d8",
+              "name": "platform_1",
+              "value": "Facebook",
+              "type": "string"
+            },
+            {
+              "id": "16e138fa-3062-43e5-9f35-163f78da8247",
+              "name": "platform_2",
+              "value": "LinkedIn",
+              "type": "string"
+            },
+            {
+              "id": "580deafa-fb14-4080-a824-329ef4382226",
+              "name": "posting_mode",
+              "value": "schedule",
+              "type": "string"
+            },
+            {
+              "id": "60b0604e-6cf3-45a5-9a22-d1893b649607",
+              "name": "scheduled_date",
+              "value": "2026-05-10 15:00",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "62aca201-6858-47e0-877c-e6d834d1315e",
+      "name": "02 - Campaign Input"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1qfH7KL8optMSuLEzffrVt6rxRMyReKaasPwIuK8l0t8",
+          "mode": "list",
+          "cachedResultName": "GreenSip AI Social Content Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qfH7KL8optMSuLEzffrVt6rxRMyReKaasPwIuK8l0t8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qfH7KL8optMSuLEzffrVt6rxRMyReKaasPwIuK8l0t8/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        416,
+        0
+      ],
+      "id": "7ea2514b-34bb-4ba2-80e2-8c67c8da21e5",
+      "name": "03 - Read Previous Posts",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "your credentials",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const previousPosts = items.map(item => item.json);\n\nconst previousTopics = previousPosts\n  .map(post => {\n    return {\n      topic: post[\"Topic\"] || \"\",\n      facebook_caption: post[\"Facebook Caption\"] || \"\",\n      linkedin_caption: post[\"LinkedIn Caption\"] || \"\",\n      workflow_status: post[\"Workflow Status\"] || \"\"\n    };\n  })\n  .filter(post => post.topic || post.facebook_caption || post.linkedin_caption)\n  .slice(-10);\n\nreturn [\n  {\n    json: {\n      previous_posts_count: previousTopics.length,\n      previous_posts_summary: previousTopics\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        624,
+        0
+      ],
+      "id": "6256173b-1e14-48f3-9ad6-0c562022cadd",
+      "name": "Prepare Previous Context"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=YOUR_GEMINI_KEY",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{$json.gemini_request_body_string}}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1248,
+        192
+      ],
+      "id": "c82c6c70-2699-4d8e-b2c9-ae1c559564e3",
+      "name": "Gemini Generate Prompt"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rawText =\n  $json.candidates?.[0]?.content?.parts?.[0]?.text;\n\nif (!rawText) {\n  throw new Error(\"Gemini response text not found.\");\n}\n\nlet parsed;\n\ntry {\n  parsed = JSON.parse(rawText);\n} catch (error) {\n  throw new Error(\"Gemini returned invalid JSON: \" + error.message + \" | Raw: \" + rawText);\n}\n\nconst requiredTopLevelFields = [\n  \"brand_name\",\n  \"topic\",\n  \"facebook\",\n  \"instagram\",\n  \"linkedin\",\n  \"youtube\",\n  \"image_prompt\",\n  \"alt_text\"\n];\n\nfor (const field of requiredTopLevelFields) {\n  if (!(field in parsed)) {\n    throw new Error(`Missing required field from Gemini output: ${field}`);\n  }\n}\n\nconst requiredPlatformFields = [\"caption\", \"hashtags\", \"cta\"];\n\nfor (const platform of [\"facebook\", \"instagram\", \"linkedin\"]) {\n  for (const field of requiredPlatformFields) {\n    if (!(field in parsed[platform])) {\n      throw new Error(`Missing ${platform}.${field} in Gemini output.`);\n    }\n  }\n}\n\nif (!parsed.youtube.title || !parsed.youtube.description) {\n  throw new Error(\"Missing YouTube title or description in Gemini output.\");\n}\n\nif (!parsed.image_prompt || parsed.image_prompt.length < 20) {\n  throw new Error(\"Image prompt is missing or too short.\");\n}\n\nreturn {\n  json: {\n    ...parsed,\n    validation_status: \"valid\",\n    generated_at: new Date().toISOString()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1456,
+        192
+      ],
+      "id": "2893e9c8-f09a-408d-98f5-70fff91a141f",
+      "name": "Parse and Validate Gemini JSON"
+    },
+    {
+      "parameters": {
+        "jsCode": "const imagePrompt = $json.image_prompt;\n\nif (!imagePrompt || imagePrompt.length < 20) {\n  throw new Error(\"Image prompt missing or too short.\");\n}\n\nconst enhancedPrompt = `${imagePrompt}. High quality realistic product photography, eco-friendly coffee brand, natural lighting, clean modern composition, no text, no watermark, no logo.`;\n\nconst encodedPrompt = encodeURIComponent(enhancedPrompt);\n\n// Pollinations image endpoint\nconst imageUrl = `https://image.pollinations.ai/prompt/${encodedPrompt}?width=1024&height=768&nologo=true&enhance=true&seed=${Date.now()}`;\n\nreturn {\n  json: {\n    ...$json,\n    image_provider: \"Pollinations AI fallback\",\n    original_image_prompt: imagePrompt,\n    final_image_prompt: enhancedPrompt,\n    image_url: imageUrl,\n    image_generation_status: \"generated_url\"\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1664,
+        192
+      ],
+      "id": "c0983cfa-dba2-4cbf-831c-7b18b1b2b1cb",
+      "name": "Build Pollinations Image URL"
+    },
+    {
+      "parameters": {
+        "url": "={{$json.image_url}}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        1872,
+        192
+      ],
+      "id": "5b23979b-74c1-45e1-876f-f6142e845a8e",
+      "name": "Download Generated Image"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        2096,
+        416
+      ],
+      "id": "ba04975a-a3fa-4d8c-a283-e98003bc74cd",
+      "name": "Merge Content and Image Result"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        832,
+        192
+      ],
+      "id": "88f65a3f-c4d0-4629-9024-6bf3d189f5f5",
+      "name": "Merge Campaign Input and Previous Context"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1qfH7KL8optMSuLEzffrVt6rxRMyReKaasPwIuK8l0t8",
+          "mode": "list",
+          "cachedResultName": "GreenSip AI Social Content Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qfH7KL8optMSuLEzffrVt6rxRMyReKaasPwIuK8l0t8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qfH7KL8optMSuLEzffrVt6rxRMyReKaasPwIuK8l0t8/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{$json.generated_at}}",
+            "Brand Name": "={{$json.brand_name}}",
+            "Topic": "={{$json.topic}}",
+            "Industry": "Eco-friendly coffee brand",
+            "Target Audience": "Urban professionals and sustainability-conscious coffee lovers",
+            "Tone": "Warm, modern, optimistic, lightly premium",
+            "Facebook Caption": "={{$json.facebook.caption}}",
+            "Facebook Hashtags": "={{$json.facebook.hashtags.join(\", \")}}",
+            "Facebook CTA": "={{$json.facebook.cta}}",
+            "Instagram Caption": "={{$json.instagram.caption}}",
+            "Instagram Hashtags": "={{$json.instagram.hashtags.join(\", \")}}",
+            "Instagram CTA": "={{$json.instagram.cta}}",
+            "LinkedIn Caption": "={{$json.linkedin.caption}}",
+            "LinkedIn Hashtags": "={{$json.linkedin.hashtags.join(\", \")}}",
+            "LinkedIn CTA": "={{$json.linkedin.cta}}",
+            "YouTube Title": "={{$json.youtube.title}}",
+            "YouTube Description": "={{$json.youtube.description}}",
+            "YouTube Hashtags": "={{$json.youtube.hashtags.join(\", \")}}",
+            "YouTube CTA": "={{$json.youtube.cta}}",
+            "Image Prompt": "={{$json.final_image_prompt}}",
+            "Alt Text": "={{$json.alt_text}}",
+            "Image URL": "={{$json.image_url}}",
+            "Platform 1": "Facebook",
+            "Platform 1 Status": "Pending Posting",
+            "Platform 2": "LinkedIn",
+            "Platform 2 Status": "Pending Posting",
+            "Workflow Status": "Content + Image Generated",
+            "Execution ID": "={{$execution.id}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Brand Name",
+              "displayName": "Brand Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Topic",
+              "displayName": "Topic",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Industry",
+              "displayName": "Industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Target Audience",
+              "displayName": "Target Audience",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Tone",
+              "displayName": "Tone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Facebook Caption",
+              "displayName": "Facebook Caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Facebook Hashtags",
+              "displayName": "Facebook Hashtags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Facebook CTA",
+              "displayName": "Facebook CTA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Instagram Caption",
+              "displayName": "Instagram Caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Instagram Hashtags",
+              "displayName": "Instagram Hashtags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Instagram CTA",
+              "displayName": "Instagram CTA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn Caption",
+              "displayName": "LinkedIn Caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn Hashtags",
+              "displayName": "LinkedIn Hashtags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "LinkedIn CTA",
+              "displayName": "LinkedIn CTA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "YouTube Title",
+              "displayName": "YouTube Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "YouTube Description",
+              "displayName": "YouTube Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "YouTube Hashtags",
+              "displayName": "YouTube Hashtags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "YouTube CTA",
+              "displayName": "YouTube CTA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Image Prompt",
+              "displayName": "Image Prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Alt Text",
+              "displayName": "Alt Text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Image URL",
+              "displayName": "Image URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Platform 1",
+              "displayName": "Platform 1",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Platform 1 Status",
+              "displayName": "Platform 1 Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Platform 1 Post URL",
+              "displayName": "Platform 1 Post URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Platform 2",
+              "displayName": "Platform 2",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Platform 2 Status",
+              "displayName": "Platform 2 Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Platform 2 Post URL",
+              "displayName": "Platform 2 Post URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Workflow Status",
+              "displayName": "Workflow Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Error Message",
+              "displayName": "Error Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Execution ID",
+              "displayName": "Execution ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2304,
+        416
+      ],
+      "id": "2e1e766d-3a90-496f-823d-e87a32c0bd95",
+      "name": "Log Generated Content to Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "your credentials",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1qfH7KL8optMSuLEzffrVt6rxRMyReKaasPwIuK8l0t8",
+          "mode": "list",
+          "cachedResultName": "GreenSip AI Social Content Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qfH7KL8optMSuLEzffrVt6rxRMyReKaasPwIuK8l0t8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1294143507,
+          "mode": "list",
+          "cachedResultName": "Scheduled Posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qfH7KL8optMSuLEzffrVt6rxRMyReKaasPwIuK8l0t8/edit#gid=1294143507"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{$json[\"Timestamp\"]}}",
+            "Brand Name": "={{$json[\"Brand Name\"]}}",
+            "Scheduled Date": "={{$node[\"02 - Campaign Input\"].json[\"scheduled_date\"]}}",
+            "Platform": "Facebook",
+            "Caption": "={{$json[\"Facebook Caption\"]}}",
+            "Hashtags": "={{$json[\"Facebook Hashtags\"]}}",
+            "CTA": "={{$json[\"Facebook CTA\"]}}",
+            "Image URL": "={{$json[\"Image URL\"]}}",
+            "Alt Text": "={{$json[\"Alt Text\"]}}",
+            "Post Status": "Scheduled",
+            "Execution ID": "={{$execution.id}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Brand Name",
+              "displayName": "Brand Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Platform",
+              "displayName": "Platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Scheduled Date",
+              "displayName": "Scheduled Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Caption",
+              "displayName": "Caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hashtags",
+              "displayName": "Hashtags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CTA",
+              "displayName": "CTA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Image URL",
+              "displayName": "Image URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Alt Text",
+              "displayName": "Alt Text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Post Status",
+              "displayName": "Post Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Post URL",
+              "displayName": "Post URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Error Message",
+              "displayName": "Error Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Execution ID",
+              "displayName": "Execution ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2512,
+        416
+      ],
+      "id": "10fd7105-98e3-423a-a690-6c595f8099d7",
+      "name": "Schedule Facebook Post",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "your credentials",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1qfH7KL8optMSuLEzffrVt6rxRMyReKaasPwIuK8l0t8",
+          "mode": "list",
+          "cachedResultName": "GreenSip AI Social Content Log",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qfH7KL8optMSuLEzffrVt6rxRMyReKaasPwIuK8l0t8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1294143507,
+          "mode": "list",
+          "cachedResultName": "Scheduled Posts",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1qfH7KL8optMSuLEzffrVt6rxRMyReKaasPwIuK8l0t8/edit#gid=1294143507"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Timestamp": "={{$json[\"Timestamp\"]}}",
+            "Brand Name": "={{$json[\"Brand Name\"]}}",
+            "Scheduled Date": "={{$node[\"02 - Campaign Input\"].json[\"scheduled_date\"]}}",
+            "Platform": "LinkedIn",
+            "Caption": "={{$json[\"LinkedIn Caption\"]}}",
+            "Hashtags": "={{$json[\"LinkedIn Hashtags\"]}}",
+            "CTA": "={{$json[\"LinkedIn CTA\"]}}",
+            "Image URL": "={{$json[\"Image URL\"]}}",
+            "Alt Text": "={{$json[\"Alt Text\"]}}",
+            "Post Status": "Scheduled",
+            "Execution ID": "={{$execution.id}}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Timestamp",
+              "displayName": "Timestamp",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Brand Name",
+              "displayName": "Brand Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Platform",
+              "displayName": "Platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Scheduled Date",
+              "displayName": "Scheduled Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Caption",
+              "displayName": "Caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Hashtags",
+              "displayName": "Hashtags",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "CTA",
+              "displayName": "CTA",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Image URL",
+              "displayName": "Image URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Alt Text",
+              "displayName": "Alt Text",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Post Status",
+              "displayName": "Post Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Post URL",
+              "displayName": "Post URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Error Message",
+              "displayName": "Error Message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Execution ID",
+              "displayName": "Execution ID",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        2512,
+        608
+      ],
+      "id": "70dcb1d1-9756-433d-ac47-0730448b9110",
+      "name": "Schedule LinkedIn Post",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "your credentials",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const brandName = $json.brand_name || \"GreenSip Coffee\";\nconst industry = $json.industry || \"Eco-friendly coffee brand\";\nconst topic = $json.topic || \"Launch of organic cold brew coffee for summer\";\nconst targetAudience = $json.target_audience || \"Urban professionals and sustainability-conscious coffee lovers\";\nconst tone = $json.tone || \"Warm, modern, optimistic, lightly premium\";\n\nconst previousPostsSummary = Array.isArray($json.previous_posts_summary)\n  ? $json.previous_posts_summary\n  : [];\n\nconst safePreviousPosts = previousPostsSummary\n  .slice(-10)\n  .map((post, index) => ({\n    number: index + 1,\n    topic: post.topic || \"\",\n    facebook_caption: post.facebook_caption || \"\",\n    linkedin_caption: post.linkedin_caption || \"\",\n    workflow_status: post.workflow_status || \"\"\n  }));\n\nconst prompt = `\nCreate platform-specific social media content for this brand.\n\nBrand: ${brandName}\nIndustry: ${industry}\nTopic: ${topic}\nAudience: ${targetAudience}\nTone: ${tone}\n\nPrevious posts to avoid repeating:\n${JSON.stringify(safePreviousPosts, null, 2)}\n\nRules:\n- Return only valid JSON.\n- Do not use markdown.\n- Do not wrap response in code fences.\n- Keep Facebook caption under 80 words.\n- Keep Instagram caption under 70 words.\n- Keep LinkedIn caption under 90 words.\n- Keep YouTube description under 90 words.\n- Use 4 to 6 hashtags per platform.\n- Avoid unrealistic sustainability claims such as 100 percent sustainable, zero impact, or completely eco-friendly.\n- Make captions platform-specific.\n- Image prompt should be realistic and suitable for AI image generation.\n- Image prompt should not include text overlays, logos, or watermarks.\n\nReturn exactly this JSON structure:\n{\n  \"brand_name\": \"\",\n  \"topic\": \"\",\n  \"facebook\": {\n    \"caption\": \"\",\n    \"hashtags\": [],\n    \"cta\": \"\"\n  },\n  \"instagram\": {\n    \"caption\": \"\",\n    \"hashtags\": [],\n    \"cta\": \"\"\n  },\n  \"linkedin\": {\n    \"caption\": \"\",\n    \"hashtags\": [],\n    \"cta\": \"\"\n  },\n  \"youtube\": {\n    \"title\": \"\",\n    \"description\": \"\",\n    \"hashtags\": [],\n    \"cta\": \"\"\n  },\n  \"image_prompt\": \"\",\n  \"alt_text\": \"\"\n}\n`;\n\nconst geminiRequestBody = {\n  contents: [\n    {\n      parts: [\n        {\n          text: prompt\n        }\n      ]\n    }\n  ],\n  generationConfig: {\n    temperature: 0.6,\n    responseMimeType: \"application/json\",\n    maxOutputTokens: 4096\n  }\n};\n\nreturn {\n  json: {\n    ...$json,\n    gemini_request_body: geminiRequestBody,\n    gemini_request_body_string: JSON.stringify(geminiRequestBody)\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        192
+      ],
+      "id": "722f1b58-a5fc-4eff-adb9-ad25a0e381fa",
+      "name": "Build Gemini Request Body"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "01 - Manual Start": {
+      "main": [
+        [
+          {
+            "node": "02 - Campaign Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "02 - Campaign Input": {
+      "main": [
+        [
+          {
+            "node": "03 - Read Previous Posts",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Campaign Input and Previous Context",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "03 - Read Previous Posts": {
+      "main": [
+        [
+          {
+            "node": "Prepare Previous Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Previous Context": {
+      "main": [
+        [
+          {
+            "node": "Merge Campaign Input and Previous Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini Generate Prompt": {
+      "main": [
+        [
+          {
+            "node": "Parse and Validate Gemini JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse and Validate Gemini JSON": {
+      "main": [
+        [
+          {
+            "node": "Build Pollinations Image URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Pollinations Image URL": {
+      "main": [
+        [
+          {
+            "node": "Download Generated Image",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Merge Content and Image Result",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Download Generated Image": {
+      "main": [
+        [
+          {
+            "node": "Merge Content and Image Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Campaign Input and Previous Context": {
+      "main": [
+        [
+          {
+            "node": "Build Gemini Request Body",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Content and Image Result": {
+      "main": [
+        [
+          {
+            "node": "Log Generated Content to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log Generated Content to Sheet": {
+      "main": [
+        [
+          {
+            "node": "Schedule Facebook Post",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Schedule LinkedIn Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Facebook Post": {
+      "main": [
+        []
+      ]
+    },
+    "Build Gemini Request Body": {
+      "main": [
+        [
+          {
+            "node": "Gemini Generate Prompt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "2ba59c81-51f5-4160-a778-c761c9e486ff",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "27bd8d892697662c5c88e7408473caccb6e1793f816009311715d1b15b92febf"
+  },
+  "id": "2NGliVv8z6x0uxn2",
+  "tags": []
+}
