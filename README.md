@@ -93,16 +93,6 @@ Log Master Content Row in Google Sheets
 └── Schedule LinkedIn Post
 ```
 
-The final scheduling layer uses a parallel branch:
-
-```text
-11 - Log Generated Content to Sheet
-        ├── 12 - Schedule Facebook Post
-        └── 13 - Schedule LinkedIn Post
-```
-
-This lets both scheduling nodes use the same completed campaign record.
-
 ---
 
 ## Generated Output
@@ -276,7 +266,7 @@ Column headers are described in the documentation files.
 Open the node:
 
 ```text
-02 - Campaign Input
+Campaign Input
 ```
 
 Update fields such as:
@@ -295,7 +285,7 @@ Update fields such as:
 Execute from:
 
 ```text
-01 - Manual Start
+Manual Start
 ```
 
 Check the generated rows in:
@@ -337,29 +327,6 @@ Instead, this workflow creates an approval-ready scheduling queue in Google Shee
 ## Security Notes
 
 The public workflow JSON is sanitized.
-
-Before uploading or reusing the workflow, check that no secrets are committed:
-
-```text
-AIza
-Bearer
-Authorization
-client_secret
-access_token
-refresh_token
-api_key
-token
-secret
-```
-
-Do not commit:
-
-- Real API keys
-- Google OAuth client secrets
-- Access tokens
-- Refresh tokens
-- Editable Google Sheet links
-- Private credential files
 
 ---
 
